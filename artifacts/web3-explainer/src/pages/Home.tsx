@@ -2,22 +2,40 @@ import React, { useState } from "react";
 import { useAnalyze } from "@workspace/api-client-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { ResultRenderer } from "@/components/ResultRenderer";
 import { Shield, Sparkles, Loader2, AlertTriangle, FileText } from "lucide-react";
 
+const MODELS = [
+  { id: "google/gemini-2.0-flash-lite", label: "Gemini 2.0 Flash Lite", badge: "Fast" },
+  { id: "google/gemini-2.5-flash-preview-05-20", label: "Gemini 2.5 Flash", badge: "Smart" },
+  { id: "openai/gpt-4o-mini", label: "GPT-4o Mini", badge: "OpenAI" },
+  { id: "anthropic/claude-haiku-4-5", label: "Claude Haiku 4.5", badge: "Anthropic" },
+  { id: "meta-llama/llama-3.1-8b-instruct", label: "Llama 3.1 8B", badge: "Free" },
+];
+
+const DEFAULT_MODEL = MODELS[0].id;
+
 export function Home() {
   const [input, setInput] = useState("");
+  const [selectedModel, setSelectedModel] = useState(DEFAULT_MODEL);
   const analyze = useAnalyze();
 
   const handleAnalyze = () => {
     if (!input.trim()) return;
-    analyze.mutate({ data: { input: input.trim() } });
+    analyze.mutate({ data: { input: input.trim(), model: selectedModel } });
   };
 
   return (
     <div className="min-h-screen w-full bg-background selection:bg-primary/20 selection:text-primary">
       <div className="max-w-4xl mx-auto px-6 py-16 md:py-24 space-y-12">
-        
+
         {/* Header */}
         <header className="space-y-4 text-center md:text-left">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-mono font-bold uppercase tracking-wider mb-2">
@@ -35,29 +53,52 @@ export function Home() {
         {/* Input Area */}
         <section className="space-y-4" data-testid="input-section">
           <div className="relative group">
-            <Textarea 
+            <Textarea
               placeholder="Paste Web3 content here (e.g. 'The protocol utilizes a novel proof-of-stake derivative to bootstrap liquidity...')"
-              className="min-h-[200px] text-base resize-y p-6 bg-card border-border/50 shadow-sm focus-visible:ring-primary focus-visible:border-primary transition-all rounded-xl"
+              className="min-h-[200px] text-base resize-y p-6 pb-20 bg-card border-border/50 shadow-sm focus-visible:ring-primary focus-visible:border-primary transition-all rounded-xl"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               data-testid="input-textarea"
             />
-            <div className="absolute bottom-6 right-6">
-              <Button 
-                onClick={handleAnalyze} 
+            <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3">
+              <Select
+                value={selectedModel}
+                onValueChange={setSelectedModel}
+              >
+                <SelectTrigger
+                  className="w-auto max-w-[220px] h-9 text-xs bg-background/80 border-border/60 rounded-lg backdrop-blur-sm"
+                  data-testid="select-model"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {MODELS.map((m) => (
+                    <SelectItem key={m.id} value={m.id} data-testid={`option-model-${m.id}`}>
+                      <span className="flex items-center gap-2">
+                        {m.label}
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+                          {m.badge}
+                        </span>
+                      </span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              <Button
+                onClick={handleAnalyze}
                 disabled={analyze.isPending || !input.trim()}
-                className="rounded-full px-8 shadow-md hover:shadow-lg transition-all"
-                size="lg"
+                className="rounded-full px-8 shadow-md hover:shadow-lg transition-all h-9"
                 data-testid="button-analyze"
               >
                 {analyze.isPending ? (
                   <>
-                    <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                     Analyzing...
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-5 h-5 mr-2" />
+                    <Sparkles className="w-4 h-4 mr-2" />
                     Explain
                   </>
                 )}
@@ -85,12 +126,12 @@ export function Home() {
               <div className="flex items-center justify-between border-b border-border/50 pb-4">
                 <h2 className="text-2xl font-bold">Analysis Result</h2>
                 {analyze.data.model && (
-                  <span className="text-xs font-mono text-muted-foreground bg-muted px-2 py-1 rounded">
-                    Model: {analyze.data.model}
+                  <span className="text-xs font-mono text-muted-foreground bg-muted px-2 py-1 rounded" data-testid="text-model-used">
+                    {analyze.data.model}
                   </span>
                 )}
               </div>
-              <ResultRenderer text={analyze.data.text} />
+              <ResultRenderer text={analyze.data.text ?? ""} />
             </div>
           ) : (
             <div className="py-20 border-2 border-dashed border-border/50 rounded-xl flex flex-col items-center justify-center text-center p-6 bg-muted/20" data-testid="empty-state">

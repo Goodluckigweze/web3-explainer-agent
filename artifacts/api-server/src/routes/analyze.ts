@@ -44,7 +44,8 @@ router.post("/analyze", async (req, res): Promise<void> => {
     return;
   }
 
-  const model = process.env.OPENROUTER_MODEL ?? "google/gemini-2.0-flash-lite";
+  const requestedModel = typeof body.model === "string" && body.model.trim() ? body.model.trim() : null;
+  const model = requestedModel ?? process.env.OPENROUTER_MODEL ?? "google/gemini-2.0-flash-lite";
 
   const client = new OpenAI({
     apiKey,

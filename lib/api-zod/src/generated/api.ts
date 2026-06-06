@@ -25,7 +25,8 @@ export const HealthCheckResponse = zod.object({
 
 
 export const AnalyzeBody = zod.object({
-  "input": zod.string().min(1)
+  "input": zod.string().min(1),
+  "model": zod.string().optional().describe('OpenRouter model ID to use. Falls back to server default if omitted.')
 })
 
 export const AnalyzeResponse = zod.object({

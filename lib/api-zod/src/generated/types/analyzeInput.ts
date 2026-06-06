@@ -9,4 +9,6 @@
 export interface AnalyzeInput {
   /** @minLength 1 */
   input: string;
+  /** OpenRouter model ID to use. Falls back to server default if omitted. */
+  model?: string;
 }

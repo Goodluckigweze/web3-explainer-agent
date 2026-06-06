@@ -72,6 +72,9 @@ components:
         input:
           type: string
           minLength: 1
+        model:
+          type: string
+          description: OpenRouter model ID to use. Falls back to server default if omitted.
       required:
         - input
     AnalyzeResult:
