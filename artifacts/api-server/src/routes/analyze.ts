@@ -54,13 +54,21 @@ router.post("/analyze", async (req, res): Promise<void> => {
 
   req.log.info({ model }, "Sending analyze request to OpenRouter");
 
-  const completion = await client.chat.completions.create({
-    model,
-    messages: [
-      { role: "system", content: SYSTEM_PROMPT },
-      { role: "user", content: input },
-    ],
-  });
+  let completion;
+  try {
+    completion = await client.chat.completions.create({
+      model,
+      messages: [
+        { role: "system", content: SYSTEM_PROMPT },
+        { role: "user", content: input },
+      ],
+    });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
+    req.log.error({ model, err: message }, "OpenRouter request failed");
+    res.status(502).json({ error: `AI request failed: ${message}` });
+    return;
+  }
 
   const text = completion.choices[0]?.message?.content ?? "";
   const usedModel = completion.model ?? model;
