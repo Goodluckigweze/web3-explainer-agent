@@ -13,9 +13,11 @@ import { ResultRenderer } from "@/components/ResultRenderer";
 import { Shield, Sparkles, Loader2, AlertTriangle, FileText } from "lucide-react";
 
 const MODELS = [
-  { id: "deepseek/deepseek-chat-v3-0324:free", label: "DeepSeek V3", badge: "Free" },
-  { id: "meta-llama/llama-3.3-70b-instruct:free", label: "Llama 3.3 70B", badge: "Free" },
-  { id: "google/gemini-2.0-flash-exp:free", label: "Gemini 2.0 Flash", badge: "Free" },
+  { id: "openai/gpt-oss-120b:free", label: "GPT OSS 120B", badge: "Free" },
+  { id: "moonshotai/kimi-k2.6:free", label: "Kimi K2.6", badge: "Free" },
+  { id: "google/gemma-4-31b-it:free", label: "Gemma 4 31B", badge: "Free" },
+  { id: "qwen/qwen3-next-80b-a3b-instruct:free", label: "Qwen3 80B", badge: "Free" },
+  { id: "nvidia/nemotron-3-super-120b-a12b:free", label: "Nemotron 120B", badge: "Free" },
   { id: "google/gemini-2.5-flash-preview-05-20", label: "Gemini 2.5 Flash", badge: "Paid" },
   { id: "openai/gpt-4o-mini", label: "GPT-4o Mini", badge: "Paid" },
   { id: "anthropic/claude-haiku-4-5", label: "Claude Haiku 4.5", badge: "Paid" },

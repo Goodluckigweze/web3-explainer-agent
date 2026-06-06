@@ -45,7 +45,7 @@ router.post("/analyze", async (req, res): Promise<void> => {
   }
 
   const requestedModel = typeof body.model === "string" && body.model.trim() ? body.model.trim() : null;
-  const model = requestedModel ?? process.env.OPENROUTER_MODEL ?? "deepseek/deepseek-chat-v3-0324:free";
+  const model = requestedModel ?? process.env.OPENROUTER_MODEL ?? "openai/gpt-oss-120b:free";
 
   const client = new OpenAI({
     apiKey,
