@@ -30,3 +30,8 @@ externalPort = 8081
 [[ports]]
 localPort = 18089
 externalPort = 80
+
+[userenv]
+
+[userenv.shared]
+OPENROUTER_MODEL = "google/gemini-2.0-flash-exp:free"
