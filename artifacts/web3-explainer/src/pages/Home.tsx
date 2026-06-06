@@ -1,0 +1,111 @@
+import React, { useState } from "react";
+import { useAnalyze } from "@workspace/api-client-react";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import { ResultRenderer } from "@/components/ResultRenderer";
+import { Shield, Sparkles, Loader2, AlertTriangle, FileText } from "lucide-react";
+
+export function Home() {
+  const [input, setInput] = useState("");
+  const analyze = useAnalyze();
+
+  const handleAnalyze = () => {
+    if (!input.trim()) return;
+    analyze.mutate({ data: { input: input.trim() } });
+  };
+
+  return (
+    <div className="min-h-screen w-full bg-background selection:bg-primary/20 selection:text-primary">
+      <div className="max-w-4xl mx-auto px-6 py-16 md:py-24 space-y-12">
+        
+        {/* Header */}
+        <header className="space-y-4 text-center md:text-left">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-mono font-bold uppercase tracking-wider mb-2">
+            <Shield className="w-4 h-4" />
+            De-Risk Web3
+          </div>
+          <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-foreground">
+            Clarity in the noise.
+          </h1>
+          <p className="text-lg md:text-xl text-muted-foreground max-w-2xl leading-relaxed">
+            Paste a whitepaper excerpt, tokenomics description, or smart contract snippet. Get a structured, hype-free analysis of what it actually means.
+          </p>
+        </header>
+
+        {/* Input Area */}
+        <section className="space-y-4" data-testid="input-section">
+          <div className="relative group">
+            <Textarea 
+              placeholder="Paste Web3 content here (e.g. 'The protocol utilizes a novel proof-of-stake derivative to bootstrap liquidity...')"
+              className="min-h-[200px] text-base resize-y p-6 bg-card border-border/50 shadow-sm focus-visible:ring-primary focus-visible:border-primary transition-all rounded-xl"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              data-testid="input-textarea"
+            />
+            <div className="absolute bottom-6 right-6">
+              <Button 
+                onClick={handleAnalyze} 
+                disabled={analyze.isPending || !input.trim()}
+                className="rounded-full px-8 shadow-md hover:shadow-lg transition-all"
+                size="lg"
+                data-testid="button-analyze"
+              >
+                {analyze.isPending ? (
+                  <>
+                    <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                    Analyzing...
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="w-5 h-5 mr-2" />
+                    Explain
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
+
+          {analyze.isError && (
+            <div className="p-4 rounded-lg bg-destructive/10 border border-destructive/20 flex items-start gap-3 text-destructive animate-in fade-in" data-testid="error-message">
+              <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+              <div>
+                <h4 className="font-semibold">Analysis Failed</h4>
+                <p className="text-sm opacity-90">
+                  {analyze.error?.error || "We couldn't process this content. Please try again or try a shorter excerpt."}
+                </p>
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* Results Area */}
+        <section data-testid="results-section">
+          {analyze.data ? (
+            <div className="space-y-6">
+              <div className="flex items-center justify-between border-b border-border/50 pb-4">
+                <h2 className="text-2xl font-bold">Analysis Result</h2>
+                {analyze.data.model && (
+                  <span className="text-xs font-mono text-muted-foreground bg-muted px-2 py-1 rounded">
+                    Model: {analyze.data.model}
+                  </span>
+                )}
+              </div>
+              <ResultRenderer text={analyze.data.text} />
+            </div>
+          ) : (
+            <div className="py-20 border-2 border-dashed border-border/50 rounded-xl flex flex-col items-center justify-center text-center p-6 bg-muted/20" data-testid="empty-state">
+              <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-6">
+                <FileText className="w-8 h-8 text-muted-foreground/50" />
+              </div>
+              <h3 className="text-xl font-semibold mb-2">No analysis yet</h3>
+              <p className="text-muted-foreground max-w-sm">
+                Paste some content above and click Explain. Your structured, jargon-free breakdown will appear here.
+              </p>
+            </div>
+          )}
+        </section>
+
+      </div>
+    </div>
+  );
+}
