@@ -45,7 +45,7 @@ router.post("/analyze", async (req, res): Promise<void> => {
   }
 
   const requestedModel = typeof body.model === "string" && body.model.trim() ? body.model.trim() : null;
-  const model = requestedModel ?? process.env.OPENROUTER_MODEL ?? "meta-llama/llama-3.3-70b-instruct:free";
+  const model = requestedModel ?? process.env.OPENROUTER_MODEL ?? "deepseek/deepseek-chat-v3-0324:free";
 
   const client = new OpenAI({
     apiKey,
@@ -66,6 +66,15 @@ router.post("/analyze", async (req, res): Promise<void> => {
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
     req.log.error({ model, err: message }, "OpenRouter request failed");
+
+    const is429 = message.includes("429") || message.toLowerCase().includes("rate limit");
+    if (is429) {
+      res.status(429).json({
+        error: `This free model is currently overloaded (rate limited). Please switch to a different model in the dropdown and try again.`,
+      });
+      return;
+    }
+
     res.status(502).json({ error: `AI request failed: ${message}` });
     return;
   }

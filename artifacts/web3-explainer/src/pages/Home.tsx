@@ -13,8 +13,8 @@ import { ResultRenderer } from "@/components/ResultRenderer";
 import { Shield, Sparkles, Loader2, AlertTriangle, FileText } from "lucide-react";
 
 const MODELS = [
-  { id: "meta-llama/llama-3.3-70b-instruct:free", label: "Llama 3.3 70B", badge: "Free" },
   { id: "deepseek/deepseek-chat-v3-0324:free", label: "DeepSeek V3", badge: "Free" },
+  { id: "meta-llama/llama-3.3-70b-instruct:free", label: "Llama 3.3 70B", badge: "Free" },
   { id: "google/gemini-2.0-flash-exp:free", label: "Gemini 2.0 Flash", badge: "Free" },
   { id: "google/gemini-2.5-flash-preview-05-20", label: "Gemini 2.5 Flash", badge: "Paid" },
   { id: "openai/gpt-4o-mini", label: "GPT-4o Mini", badge: "Paid" },
