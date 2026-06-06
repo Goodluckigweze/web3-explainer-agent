@@ -10,7 +10,16 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ResultRenderer } from "@/components/ResultRenderer";
-import { Shield, Sparkles, Loader2, AlertTriangle, FileText } from "lucide-react";
+import {
+  Shield,
+  Sparkles,
+  Loader2,
+  AlertTriangle,
+  FileText,
+  Copy,
+  Download,
+  Check,
+} from "lucide-react";
 
 const MODELS = [
   { id: "openai/gpt-oss-120b:free", label: "GPT OSS 120B", badge: "Free" },
@@ -25,14 +34,49 @@ const MODELS = [
 
 const DEFAULT_MODEL = MODELS[0].id;
 
+const EXAMPLES = [
+  {
+    label: "Anonymous 100x team",
+    prompt: "Anonymous team, promises 100x returns, no docs, only Twitter hype.",
+  },
+  {
+    label: "90% team wallet",
+    prompt: "Tokenomics: 90% supply in team wallet, 5% liquidity, no vesting.",
+  },
+  {
+    label: "Guaranteed 20% monthly",
+    prompt: "Project claims a decentralized bank with guaranteed 20% monthly returns.",
+  },
+];
+
 export function Home() {
   const [input, setInput] = useState("");
   const [selectedModel, setSelectedModel] = useState(DEFAULT_MODEL);
+  const [copied, setCopied] = useState(false);
   const analyze = useAnalyze();
 
   const handleAnalyze = () => {
     if (!input.trim()) return;
     analyze.mutate({ data: { input: input.trim(), model: selectedModel } });
+  };
+
+  const handleCopy = () => {
+    if (!analyze.data?.text) return;
+    navigator.clipboard.writeText(analyze.data.text).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  };
+
+  const handleDownload = () => {
+    if (!analyze.data?.text) return;
+    const blob = new Blob([analyze.data.text], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "web3-analysis.txt";
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -54,7 +98,22 @@ export function Home() {
         </header>
 
         {/* Input Area */}
-        <section className="space-y-4" data-testid="input-section">
+        <section className="space-y-3" data-testid="input-section">
+
+          {/* Example buttons */}
+          <div className="flex flex-wrap gap-2" data-testid="example-buttons">
+            {EXAMPLES.map((ex) => (
+              <button
+                key={ex.label}
+                onClick={() => setInput(ex.prompt)}
+                className="text-xs px-3 py-1.5 rounded-full border border-border/60 bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground hover:border-border transition-colors font-mono"
+                data-testid={`button-example-${ex.label.replace(/\s+/g, "-").toLowerCase()}`}
+              >
+                {ex.label}
+              </button>
+            ))}
+          </div>
+
           <div className="relative group">
             <Textarea
               placeholder="Paste Web3 content here (e.g. 'The protocol utilizes a novel proof-of-stake derivative to bootstrap liquidity...')"
@@ -64,10 +123,7 @@ export function Home() {
               data-testid="input-textarea"
             />
             <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3">
-              <Select
-                value={selectedModel}
-                onValueChange={setSelectedModel}
-              >
+              <Select value={selectedModel} onValueChange={setSelectedModel}>
                 <SelectTrigger
                   className="w-auto max-w-[220px] h-9 text-xs bg-background/80 border-border/60 rounded-lg backdrop-blur-sm"
                   data-testid="select-model"
@@ -128,11 +184,42 @@ export function Home() {
             <div className="space-y-6">
               <div className="flex items-center justify-between border-b border-border/50 pb-4">
                 <h2 className="text-2xl font-bold">Analysis Result</h2>
-                {analyze.data.model && (
-                  <span className="text-xs font-mono text-muted-foreground bg-muted px-2 py-1 rounded" data-testid="text-model-used">
-                    {analyze.data.model}
-                  </span>
-                )}
+                <div className="flex items-center gap-2">
+                  {analyze.data.model && (
+                    <span className="text-xs font-mono text-muted-foreground bg-muted px-2 py-1 rounded" data-testid="text-model-used">
+                      {analyze.data.model}
+                    </span>
+                  )}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleCopy}
+                    className="gap-1.5 text-xs h-8"
+                    data-testid="button-copy"
+                  >
+                    {copied ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-green-500" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        Copy
+                      </>
+                    )}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleDownload}
+                    className="gap-1.5 text-xs h-8"
+                    data-testid="button-download"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    Download
+                  </Button>
+                </div>
               </div>
               <ResultRenderer text={analyze.data.text ?? ""} />
             </div>
@@ -143,7 +230,7 @@ export function Home() {
               </div>
               <h3 className="text-xl font-semibold mb-2">No analysis yet</h3>
               <p className="text-muted-foreground max-w-sm">
-                Paste some content above and click Explain. Your structured, jargon-free breakdown will appear here.
+                Paste some content above and click Explain — or try one of the example prompts.
               </p>
             </div>
           )}
