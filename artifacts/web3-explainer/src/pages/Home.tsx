@@ -95,6 +95,9 @@ export function Home() {
           <p className="text-lg md:text-xl text-muted-foreground max-w-2xl leading-relaxed">
             Paste a whitepaper excerpt, tokenomics description, or smart contract snippet. Get a structured, hype-free analysis of what it actually means.
           </p>
+          <p className="text-sm text-muted-foreground/70 max-w-2xl leading-relaxed border-l-2 border-primary/30 pl-4 italic">
+            A thinking aid that turns messy Web3 info into a structured risk checklist and the right questions to ask — so beginners slow down and investigate before risking money.
+          </p>
         </header>
 
         {/* Input Area */}
