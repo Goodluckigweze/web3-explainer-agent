@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Web3 Explainer Agent"
+version = "1.0.0"
+id = "artifacts/web3-explainer"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18089
+
+[services.development]
+run = "pnpm --filter @workspace/web3-explainer run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/web3-explainer", "run", "build" ]
+publicDir = "artifacts/web3-explainer/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18089"
+BASE_PATH = "/"
