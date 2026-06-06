@@ -24,12 +24,18 @@ Always end your response with this exact line:
 ⚠️ Not financial advice. This analysis is for informational purposes only. Always do your own research and consult a qualified financial advisor before making any investment decisions.`;
 
 router.post("/analyze", async (req, res): Promise<void> => {
-  const { input } = req.body as { input?: unknown };
+  const body = req.body as Record<string, unknown>;
 
-  if (!input || typeof input !== "string" || input.trim().length === 0) {
-    res.status(400).json({ error: "Missing or empty 'input' field" });
+  req.log.info({ bodyKeys: Object.keys(body) }, "Received analyze request");
+
+  const rawInput = body.input ?? body.content;
+
+  if (!rawInput || typeof rawInput !== "string" || rawInput.trim().length === 0) {
+    res.status(400).json({ error: "Missing input" });
     return;
   }
+
+  const input = rawInput.trim();
 
   const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey) {
@@ -51,7 +57,7 @@ router.post("/analyze", async (req, res): Promise<void> => {
     model,
     messages: [
       { role: "system", content: SYSTEM_PROMPT },
-      { role: "user", content: input.trim() },
+      { role: "user", content: input },
     ],
   });
 

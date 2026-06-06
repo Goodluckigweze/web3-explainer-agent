@@ -71,7 +71,7 @@ export function Home() {
               <div>
                 <h4 className="font-semibold">Analysis Failed</h4>
                 <p className="text-sm opacity-90">
-                  {analyze.error?.error || "We couldn't process this content. Please try again or try a shorter excerpt."}
+                  {(analyze.error?.data as { error?: string } | null)?.error ?? analyze.error?.message ?? "We couldn't process this content. Please try again or try a shorter excerpt."}
                 </p>
               </div>
             </div>
